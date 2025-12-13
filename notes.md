@@ -303,3 +303,83 @@ Notes / caveats
 - Ensure vite.config.js contains a `/ws` proxy with `ws: true` during development and that your production reverse proxy (Caddy) forwards WebSocket upgrades to the backend.
 
 Successfully deployed.
+
+## Final Exam
+
+What is the default port for HTTP/HTTPS/SSH?
+- HTTP: 80, HTTPS: 443, SSH: 22
+
+What does an HTTP status code in the range of 300/400/500 indicate?
+- 300s: Redirects, 400s: Client errors, 500s: Server errors
+
+What does the HTTP header content-type allow you to do?
+- Declares the media type of the body (e.g., application/json, text/html) so the client knows how to parse it.
+
+What does a “Secure cookie”/”Http-only cookie”/”Same-site cookie” do?
+- Secure: only sent over HTTPS
+- HttpOnly: not accessible to JavaScript (mitigates XSS)
+- SameSite: restricts cross-site sending (Lax/Strict/None)
+
+Assuming the following Express middleware, what would be the console.log output for an HTTP GET request with a URL path of /api/document?
+- Logs method and path: "GET /api/document" (exact output depends on middleware code, typically req.method, req.path or req.url)
+
+Given the following Express service code: What does the following front end JavaScript that performs a fetch return?
+- fetch returns a Promise; resolve yields a Response. Call response.json() to get parsed JSON if Content-Type is application/json.
+
+Given the following MongoDB query, select all of the matching documents {name:Mark}
+- db.collection.find({ name: "Mark" })
+
+How should user passwords be stored?
+- With a strong salted hash (bcrypt/argon2), never plain text; use per-user salt and appropriate work factor.
+
+Assuming the following node.js websocket code in the back end, and the following front end websocket code, what will the front end log to the console?
+- On successful connection: "open" (or similar). On message: logs the payload (string or Blob). Exact output depends on ws.onmessage handler.
+
+What is the websocket protocol intended to provide?
+- Full-duplex, persistent, bidirectional communication between client and server over a single TCP connection.
+
+What do the following acronyms stand for? JSX, JS, AWS, NPM, NVM
+- JSX: JavaScript XML
+- JS: JavaScript
+- AWS: Amazon Web Services
+- NPM: Node Package Manager
+- NVM: Node Version Manager
+
+Assuming an HTML document with a body element. What text content will the following React component generate? The react component will use parameters.
+- A React component returns JSX; rendered text equals the returned JSX content with props interpolated (exact output depends on the component’s return).
+
+Given a set of React components that include each other, what will be generated
+- A nested virtual DOM tree which React renders to real DOM; parent components include child components’ output.
+
+What does a React component with React.useState do?
+- Declares reactive state; returns [value, setValue]. Updating state triggers re-render.
+
+What are React Hooks used for?
+- Add state, side effects, refs, context, and performance optimizations to functional components.
+
+What does the State Hook/Context Hook/Ref Hook/Effect Hook/Performance Hook do?
+- useState: local component state
+- useContext: read shared context values
+- useRef: mutable ref to DOM or values that persist across renders
+- useEffect: side effects (fetching, subscriptions) on mount/update/unmount
+- useMemo/useCallback: memoize values/functions to avoid unnecessary recomputation/renders
+
+Given React Router code, select statements that are true.
+- Client-side routing maps URL paths to components; unknown paths should fall back to a catch-all route; server must serve index.html for client routes.
+
+What does the package.json file do?
+- Defines project metadata, scripts, dependencies, and engines for Node/Vite/React apps.
+
+What does the fetch function do?
+- Performs HTTP requests; returns a Promise resolving to a Response with status, headers, and body (use .json()/.text()).
+
+What does node.js do?
+- Runs JavaScript on the server (V8 engine) with APIs for I/O, networking, filesystem.
+
+What does pm2 do?
+- Process manager for Node apps: start/stop/restart, monitoring, logs, auto-restart, deploy ecosystem.
+
+What does Vite do?
+- Fast dev server and build tool for modern web apps; instant HMR, optimized production builds.
+
+
