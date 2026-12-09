@@ -1,175 +1,69 @@
-# Portrait Portal
+Portrait Portal
 
-[Live site](https://startup.portraitportal.me)
+A full-stack web application for managing custom portrait commissions. Clients browse a public portfolio, create an account, submit commission requests with reference photos, and follow their commission's progress in real time.
 
-Portrait Portal is a full-stack web application for commissioning custom portraits. It includes a public gallery, account registration and login, commission requests, MongoDB-backed project data, a third-party color palette service, and real-time messaging.
+Former live site: https://startup.portraitportal.me
 
-## Features
+Built for BYU CS 260 (Web Programming), Fall 2025.
 
-- Browse a public gallery of portfolio work
-- Register or log in with a secure, HTTP-only session cookie
-- Submit protected commission requests with project details and reference-photo metadata
-- View submitted commissions in a personal dashboard
-- Exchange commission messages in real time through WebSocket connections
-- Generate a color palette through the Colormind API
+Features
+Public portfolio gallery that anyone can browse without logging in
+Account system with registration, login, and logout; passwords hashed with bcrypt and sessions tracked with secure token cookies
+Commission requests with a detailed specification form and reference photo attachments
+Client dashboard listing each user's commissions and their status
+Real-time updates over WebSockets when a commission's progress changes or a new message arrives
+Color palette suggestions from the Colormind API to help clients choose a color scheme
+Tech stack
+Layer	Tools
+Front end	React 19, React Router, React Bootstrap, Vite
+Back end	Node.js, Express 5
+Database	MongoDB (users and commissions)
+Real-time	WebSockets (ws)
+Auth	bcryptjs, cookie-based session tokens
+Deployment	AWS server, Caddy for HTTPS, custom domain
+Architecture
+React (Vite) client  ──HTTP──>  Express REST API  ──>  MongoDB
+        ^                            |
+        └──────── WebSocket ─────────┘   (live progress and message updates)
+REST API
+Method	Endpoint	Description
+POST	/api/auth/create	Register a new user
+POST	/api/auth/login	Log in and receive a session cookie
+DELETE	/api/auth/logout	Log out and clear the session
+GET	/api/me	Get the current user
+POST	/api/commissions	Submit a commission request
+GET	/api/commissions	List the current user's commissions
+POST	/api/commissions/:id/messages	Add a message to a commission
+PATCH	/api/commissions/:id/progress	Update a commission's progress
+GET	/api/palette	Get a suggested color palette
 
-## Technologies
+All commission endpoints require authentication.
 
-- **React 19 and React Router** - Single-page application views and client-side navigation
-- **Vite** - Frontend development server and production bundling
-- **Bootstrap** - Responsive layout and shared UI components
-- **Node.js and Express** - REST API and static file serving
-- **MongoDB Atlas** - Persistent users and commission records
-- **WebSocket** - Real-time message delivery
-- **Caddy, AWS, and PM2** - HTTPS hosting and process deployment
+Running locally
 
-## Local development
+Requirements: Node.js 18+ and a MongoDB connection string (for example, a free MongoDB Atlas cluster).
 
-### Prerequisites
-
-- Node.js and npm
-- A MongoDB Atlas database
-
-### Start the frontend
-
-```bash
-npm install
-npm run dev
-```
-
-Vite serves the application and proxies `/api` and `/ws` to `http://localhost:4000`.
-
-### Start the backend
-
-Create `service/dbConfig.json` using this ignored local configuration format:
-
-```json
+Create service/dbConfig.json (this file is gitignored and never committed):
+json
 {
-  "hostname": "your-cluster-host",
-  "userName": "your-mongodb-user",
-  "password": "your-mongodb-password"
+  "hostname": "your-cluster.mongodb.net",
+  "userName": "your-username",
+  "password": "your-password"
 }
-```
-
-Then start the service:
-
-```bash
+Start the back end:
+sh
 cd service
 npm install
-node index.js
-```
+node index.js        # runs on port 4000
+In a second terminal, start the front end:
+sh
+npm install
+npm run dev          # Vite proxies /api and /ws to port 4000
+Open the local URL Vite prints (usually http://localhost:5173).
+Project structure
+src/            React components (home, gallery, login, commission, dashboard, about)
+service/        Express server, MongoDB data access, WebSocket server
+public/         Static images for the portfolio gallery
+deployService.sh  Build and deploy script for the AWS server
 
-The backend listens on port `4000` by default. You can select another port with `node index.js <port>`.
-
-### Frontend scripts
-
-```bash
-npm run dev
-npm run build
-npm run preview
-```
-
-## Design
-
-![Portrait Portal rough sketch](https://github.com/user-attachments/assets/c7ec9aab-a473-44ad-b9ab-fcc8919a486c)
-
-The application uses a gallery-style interface for public browsing and protected account views for commission management. Clients submit project details and reference photos, then use the dashboard to review commissions and exchange messages.
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant PP as Portrait Portal
-    participant DB as Database
-    participant A as Artist
-    participant WS as WebSocket
-
-    C->>PP: Browse public portfolio gallery
-    PP->>DB: Fetch portfolio images
-    DB-->>PP: Return portfolio data
-    PP-->>C: Display artwork gallery
-
-    C->>PP: Register or log in
-    PP->>DB: Store or verify credentials
-    DB-->>PP: Authentication result
-    PP-->>C: Grant access to protected features
-
-    C->>PP: Submit commission request
-    PP->>DB: Store commission details
-    DB-->>PP: Commission saved
-    PP->>WS: Notify artist of new request
-    WS-->>A: New commission notification
-
-    A->>PP: Update commission progress
-    PP->>DB: Store progress update
-    PP->>WS: Broadcast progress update
-    WS-->>C: Real-time progress notification
-
-    C->>PP: Send message to artist
-    PP->>DB: Persist message
-    PP->>WS: Broadcast message
-    WS-->>A: New message notification
-```
-
-## Project structure
-
-- `src/` - React application components and styles
-- `public/` - Static assets and production frontend files
-- `service/index.js` - Express API and WebSocket host
-- `service/database.js` - MongoDB collections and query functions
-- `service/peerProxy.js` - WebSocket server
-- `deployService.sh` - AWS deployment script
-
-## Assignment deliverables
-
-The sections below document implementation work for the course rubric.
-
-### AWS
-
-- [x] **Server deployment** - Deployed to [startup.portraitportal.me](https://startup.portraitportal.me).
-- [x] **Custom domain and HTTPS** - Configured DNS and Caddy for secure HTTPS access.
-
-### HTML
-
-- [x] **HTML pages** - Home, gallery, about, login, commission, and dashboard views
-- [x] **HTML elements** - Semantic structure and application navigation
-- [x] **Links** - Internal application routing and external GitHub link
-- [x] **Text and images** - Portfolio content, gallery assets, and form labels
-- [x] **Login** - Registration and login UI backed by the authentication API
-- [x] **Database data** - Persistent commission records displayed in the dashboard
-- [x] **WebSocket data** - Real-time conversation messages displayed in the dashboard
-
-### CSS
-
-- [x] **Header, footer, and main layout** - Consistent page structure and responsive styling
-- [x] **Navigation** - React Router navigation with hover and active states
-- [x] **Responsive layout** - Desktop and mobile presentation
-- [x] **Application components** - Forms, buttons, dashboard elements, and gallery layout
-
-### React
-
-- [x] **Vite bundling** - Frontend configured with Vite
-- [x] **Components** - `Home`, `Login`, `Gallery`, `Commission`, and `Dashboard`
-- [x] **Routing** - React Router routes, protected views, navigation, and 404 handling
-- [x] **Reactivity** - React state and effects manage authentication, forms, and live updates
-
-### Service
-
-- [x] **Node.js and Express** - REST API and static file hosting
-- [x] **Static middleware** - Serves the built React application from `public`
-- [x] **Third-party API** - Colormind palette integration through `GET /api/palette`
-- [x] **Backend endpoints** - Authentication, commission, message, progress, and palette endpoints
-- [x] **Frontend integration** - React views call the REST API with credentials
-- [x] **Protected functionality** - Authentication and restricted commission and dashboard routes
-
-### Database
-
-- [x] **Persistent commissions** - MongoDB stores commission details, photo metadata, status, progress, and messages
-- [x] **Persistent credentials** - MongoDB stores users, bcrypt password hashes, names, and session tokens
-
-### WebSocket
-
-- [x] **Backend server** - `peerProxy.js` attaches a WebSocket server to the HTTP service
-- [x] **Frontend connection** - The dashboard opens `/ws` through the Vite or deployed proxy
-- [x] **Message delivery** - REST persists messages, then WebSocket broadcasts the result
-- [x] **Live interface updates** - Incoming messages appear in the commission conversation
-- [x] **No demo mocks** - Authentication, commissions, and messages use MongoDB and live service endpoints
+Development notes from the course are in notes.md.
